@@ -23,18 +23,7 @@ function metric(label, value, note, mark) {
   return '<article class="metric"><div class="metric-head">' + label + '<span>' + mark + '</span></div><strong>' + value + '</strong><small>' + note + '</small></article>';
 }
 const views = {
-clients: function() {
-return header("clients","＋ Añadir cliente") +
-'<div class="page-toolbar"><div><span class="eyebrow">DIRECTORIO</span><h2>Tu cartera de clientes</h2><p>Datos de ejemplo para mostrar la estructura del módulo.</p></div><span class="demo-tag">DATOS DE DEMOSTRACIÓN</span></div>' +
-'<div class="metrics">' + metric("Clientes totales","284","Directorio general","♙") + metric("Activos","251","88% de la cartera","●") + metric("Nuevos este mes","18","Registros recientes","＋") + metric("Por contactar","15","Seguimiento pendiente","◷") + '</div>' +
-'<section class="panel data-panel"><div class="panel-head"><div><h2>Directorio de clientes</h2><p>Vista previa de los registros recientes</p></div><button type="button" class="search-chip" data-demo>⌕ Buscar cliente</button></div><div class="table-scroll"><table><thead><tr><th>CLIENTE</th><th>EMPRESA</th><th>ÚLTIMO CONTACTO</th><th>ESTADO</th><th>VALOR</th></tr></thead><tbody>' +
-'<tr><td><b>Mariana Torres</b></td><td>Estudio Marea</td><td>Hoy</td><td><span class="status doing">Activo</span></td><td>$2.400.000</td></tr>' +
-'<tr><td><b>Andrés Castillo</b></td><td>Comercial Andina</td><td>Ayer</td><td><span class="status doing">Activo</span></td><td>$850.000</td></tr>' +
-'<tr><td><b>Valentina Ríos</b></td><td>Casa Norte</td><td>Hace 3 días</td><td><span class="status review">En seguimiento</span></td><td>$1.200.000</td></tr>' +
-'<tr><td><b>Felipe Moreno</b></td><td>Grupo Vértice</td><td>Hace 5 días</td><td><span class="status waiting">Inactivo</span></td><td>$0</td></tr>' +
-'</tbody></table></div><div class="table-foot">Mostrando 4 de 284 registros <span>La búsqueda y edición se habilitarán en otra etapa.</span></div></section>' +
-'<div class="columns secondary-grid"><section class="panel"><div class="panel-head"><div><h2>Segmentos</h2><p>Distribución ilustrativa de clientes</p></div></div><div class="segment"><span>Clientes recurrentes</span><b>46%</b><i><em style="width:46%"></em></i></div><div class="segment"><span>Nuevos clientes</span><b>32%</b><i><em style="width:32%"></em></i></div><div class="segment"><span>En seguimiento</span><b>22%</b><i><em style="width:22%"></em></i></div></section><section class="panel note-panel"><span class="note-mark">✳</span><div><h2>Relaciones mejor organizadas</h2><p>El módulo reunirá información de contacto, historial y estado de cada cliente cuando se implemente la gestión real.</p></div></section></div>';
-},
+clients: function() { return renderClients(); },
 projects: function() {
 return header("projects","＋ Crear proyecto") +
 '<div class="page-toolbar"><div><span class="eyebrow">SEGUIMIENTO</span><h2>Vista general de proyectos</h2><p>Prioridades y entregas del equipo.</p></div><span class="demo-tag">DATOS DE DEMOSTRACIÓN</span></div>' +
@@ -64,6 +53,47 @@ return header("settings","Guardar cambios") +
 '<div class="settings-layout"><nav class="settings-nav" aria-label="Secciones de configuración"><button type="button" class="selected" aria-current="page" data-demo>General</button><button type="button" data-demo>Perfil del negocio</button><button type="button" data-demo>Notificaciones</button><button type="button" data-demo>Seguridad</button></nav><section class="panel settings-card"><div class="panel-head"><div><h2>Información general</h2><p>Datos principales del espacio de trabajo.</p></div></div><div class="setting-row"><div><b>Nombre del espacio</b><small>Nombre visible en el panel.</small></div><span>NEXORA Workspace</span></div><div class="setting-row"><div><b>Idioma</b><small>Idioma de la interfaz.</small></div><span>Español (Latinoamérica)</span></div><div class="setting-row"><div><b>Zona horaria</b><small>Se utilizará para fechas y actividad.</small></div><span>Colombia · UTC−5</span></div><div class="setting-row"><div><b>Tipo de espacio</b><small>Organización actual.</small></div><span>Empresa</span></div><div class="settings-foot">Los controles de edición y guardado se implementarán posteriormente.</div></section></div>';
 }
 };
+
+const CLIENTS_KEY = "nexora_demo_clients_v1";
+const demoClients = [
+{id:"demo-1",name:"Mariana Torres",company:"Estudio Marea",phone:"300 000 0001",email:"mariana@example.test",status:"Activo"},
+{id:"demo-2",name:"Andrés Castillo",company:"Comercial Andina",phone:"300 000 0002",email:"andres@example.test",status:"Activo"},
+{id:"demo-3",name:"Valentina Ríos",company:"Casa Norte",phone:"300 000 0003",email:"valentina@example.test",status:"En seguimiento"},
+{id:"demo-4",name:"Felipe Moreno",company:"Grupo Vértice",phone:"300 000 0004",email:"felipe@example.test",status:"Inactivo"}
+];
+let clientFilter = "Todos";
+let clientQuery = "";
+let editingClientId = null;
+function readClients() {
+ try { const raw=localStorage.getItem(CLIENTS_KEY); if(raw===null){localStorage.setItem(CLIENTS_KEY,JSON.stringify(demoClients));return demoClients.slice();} const data=JSON.parse(raw); return Array.isArray(data)?data:demoClients.slice(); }
+ catch(e){return demoClients.slice();}
+}
+function writeClients(items) { try {localStorage.setItem(CLIENTS_KEY,JSON.stringify(items));return true;} catch(e){notify("No se pudo guardar en este navegador.");return false;} }
+function safeText(value) { return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function renderClients() {
+ const items=readClients();
+ const filtered=items.filter(x=>[x.name,x.company,x.phone,x.email].join(" ").toLowerCase().includes(clientQuery.toLowerCase())&&(clientFilter==="Todos"||x.status===clientFilter));
+ const count=s=>items.filter(x=>x.status===s).length;
+ return header("clients","＋ Añadir cliente")+
+ '<div class="page-toolbar"><div><span class="eyebrow">DIRECTORIO</span><h2>Tu cartera de clientes</h2><p>Registros ficticios para probar la gestión del módulo.</p></div><span class="demo-tag">MODO DEMOSTRACIÓN · DATOS LOCALES</span></div>'+
+ '<div class="metrics">'+metric("Clientes registrados",String(items.length),"Guardados en este navegador","♙")+metric("Activos",String(count("Activo")),"Estado activo","●")+metric("En seguimiento",String(count("En seguimiento")),"Requieren contacto","◷")+metric("Inactivos",String(count("Inactivo")),"Sin actividad actual","—")+'</div>'+
+ '<section class="panel data-panel"><div class="panel-head"><div><h2>Directorio de clientes</h2><p>Busca, filtra y administra registros de prueba.</p></div><button type="button" class="primary" id="addClient">＋ Añadir cliente</button></div>'+
+ '<div class="client-controls"><label class="client-search">⌕ <input id="clientSearch" type="search" placeholder="Buscar cliente..." value="'+safeText(clientQuery)+'"></label><label class="client-filter">Estado <select id="clientStatus"><option>Todos</option><option'+(clientFilter==="Activo"?" selected":"")+'>Activo</option><option'+(clientFilter==="En seguimiento"?" selected":"")+'>En seguimiento</option><option'+(clientFilter==="Inactivo"?" selected":"")+'>Inactivo</option></select></label></div>'+
+ '<div class="table-scroll"><table><thead><tr><th>CLIENTE</th><th>EMPRESA</th><th>TELÉFONO</th><th>ESTADO</th><th>ACCIONES</th></tr></thead><tbody>'+
+ (filtered.length?filtered.map(x=>'<tr><td><b>'+safeText(x.name)+'</b><small class="client-email">'+safeText(x.email)+'</small></td><td>'+safeText(x.company||"—")+'</td><td>'+safeText(x.phone||"—")+'</td><td><span class="status '+(x.status==="Activo"?"doing":x.status==="En seguimiento"?"review":"waiting")+'">'+safeText(x.status)+'</span></td><td><div class="client-actions"><button type="button" data-edit-client="'+safeText(x.id)+'">Editar</button><button type="button" class="danger" data-delete-client="'+safeText(x.id)+'">Eliminar</button></div></td></tr>').join(""):'<tr><td colspan="5" class="empty-clients">No hay coincidencias.</td></tr>')+
+ '</tbody></table></div><div class="table-foot">Mostrando '+filtered.length+' de '+items.length+' registros <span>Solo se guardan en este navegador.</span></div></section>'+
+ '<div class="client-modal" id="clientModal" aria-hidden="true"><form class="panel client-form" id="clientForm"><div class="panel-head"><div><h2 id="clientFormTitle">Añadir cliente</h2><p>Información ficticia de prueba.</p></div><button type="button" class="modal-close" id="closeClientModal">×</button></div>'+
+ '<label>Nombre completo<input name="name" required maxlength="80"></label><label>Empresa<input name="company" maxlength="100"></label><label>Teléfono<input name="phone" maxlength="30"></label><label>Correo electrónico<input name="email" type="email" maxlength="120"></label><label>Estado<select name="status"><option>Activo</option><option>En seguimiento</option><option>Inactivo</option></select></label><div class="client-form-actions"><button type="button" class="secondary-button" id="cancelClient">Cancelar</button><button type="submit" class="primary">Guardar cliente</button></div></form></div>';
+}
+function openClientModal(id) {
+ const modal=document.getElementById("clientModal"),form=document.getElementById("clientForm");if(!modal||!form)return;
+ editingClientId=id||null;form.reset();const item=id?readClients().find(x=>x.id===id):null;
+ document.getElementById("clientFormTitle").textContent=item?"Editar cliente":"Añadir cliente";
+ if(item)Object.keys(item).forEach(k=>{if(form.elements[k])form.elements[k].value=item[k];});
+ modal.classList.add("visible");modal.setAttribute("aria-hidden","false");form.elements.name.focus();
+}
+function closeClientModal(){const modal=document.getElementById("clientModal");if(modal){modal.classList.remove("visible");modal.setAttribute("aria-hidden","true");}editingClientId=null;}
+
 function bindDemoButtons() {
   // Los controles de demostración se gestionan mediante delegación global.
 }
@@ -108,8 +138,22 @@ menuButton.addEventListener("click", () => {
 backdrop.addEventListener("click", closeSidebar);
 
 // Delegación: la navegación sigue funcionando aunque el contenido de cada vista cambie.
+document.addEventListener("submit", event => {
+ if(event.target.id!=="clientForm")return;event.preventDefault();
+ const data=Object.fromEntries(new FormData(event.target).entries()),items=readClients(),wasEditing=!!editingClientId;
+ if(wasEditing){const i=items.findIndex(x=>x.id===editingClientId);if(i>=0)items[i]={...items[i],...data};}
+ else items.unshift({id:"client-"+Date.now(),...data});
+ if(!writeClients(items))return;closeClientModal();content.innerHTML=views.clients();notify(wasEditing?"Cliente actualizado.":"Cliente añadido.");
+});
+document.addEventListener("input",event=>{if(event.target.id==="clientSearch"){clientQuery=event.target.value;const pos=clientQuery.length;content.innerHTML=views.clients();const input=document.getElementById("clientSearch");input.focus();input.setSelectionRange(pos,pos);}});
+document.addEventListener("change",event=>{if(event.target.id==="clientStatus"){clientFilter=event.target.value;content.innerHTML=views.clients();}});
 document.addEventListener("click", event => {
-  const demoButton = event.target.closest("[data-demo], #new, #allActivity");
+ if(event.target.closest("#addClient")){openClientModal();return;}
+ if(event.target.closest("#closeClientModal, #cancelClient")){closeClientModal();return;}
+ const edit=event.target.closest("[data-edit-client]");if(edit){openClientModal(edit.dataset.editClient);return;}
+ const del=event.target.closest("[data-delete-client]");if(del){const item=readClients().find(x=>x.id===del.dataset.deleteClient);if(item&&confirm("¿Eliminar el registro ficticio de "+item.name+"?")){if(writeClients(readClients().filter(x=>x.id!==item.id))){content.innerHTML=views.clients();notify("Cliente eliminado.");}}return;}
+ if(event.target.id==="clientModal"){closeClientModal();return;}
+ const demoButton = event.target.closest("[data-demo], #new, #allActivity");
   if (demoButton) {
     notify("Vista de demostración: esta función se habilitará en una siguiente etapa.");
     return;
