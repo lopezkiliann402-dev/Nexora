@@ -78,8 +78,7 @@ function navigate(key) {
     content.innerHTML = overviewMarkup;
     document.getElementById("title").textContent = pages.overview[0];
     document.getElementById("subtitle").textContent = pages.overview[1];
-    const date = content.querySelector(".overline");
-    if (date) date.textContent = new Intl.DateTimeFormat("es-CO", { weekday:"long", day:"2-digit", month:"long", year:"numeric" }).format(new Date()).toUpperCase();
+    updateOverviewDate();
   } else {
     content.innerHTML = views[selected]();
   }
@@ -112,7 +111,25 @@ backdrop.addEventListener("click", closeSidebar);
 
 // Delegación: la navegación sigue funcionando aunque el contenido de cada vista cambie.
 document.addEventListener("click", event => {
+  const goButton = event.target.closest("[data-go]");
+  if (goButton) {
+    navigate(goButton.dataset.go);
+    return;
+  }
   const navButton = event.target.closest("[data-page]");
   if (navButton) navigate(navButton.dataset.page);
 });
+
+function updateOverviewDate() {
+  const date = content.querySelector(".intro .overline");
+  if (!date) return;
+  date.textContent = new Intl.DateTimeFormat("es-CO", {
+    weekday: "long",
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  }).format(new Date()).toUpperCase();
+}
+
+updateOverviewDate();
 bindDemoButtons();
