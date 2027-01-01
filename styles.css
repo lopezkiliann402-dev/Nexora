@@ -736,3 +736,27 @@ footer{
 .setting-row{align-items:flex-start;flex-direction:column;gap:8px}
 .setting-row>span{text-align:left}
 }
+
+/* CIERRE DEL MENÚ MÓVIL AL TOCAR FUERA */
+.sidebar-backdrop{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:9;
+  border:0;
+  padding:0;
+  background:rgba(13,18,14,.42);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .22s ease;
+}
+@media(max-width:650px){
+  .sidebar-backdrop.visible{
+    display:block;
+    opacity:1;
+    pointer-events:auto;
+  }
+  .sidebar{z-index:10}
+  .sidebar.open{left:0}
+  .menu{position:relative;z-index:11}
+}
