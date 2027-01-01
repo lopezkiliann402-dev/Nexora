@@ -75,7 +75,7 @@ function navigate(key) {
   document.getElementById("subtitle").textContent = pages[selected][1];
   document.getElementById("crumb").textContent = pages[selected][0].replace(" general", "");
   document.querySelectorAll("[data-page]").forEach(button => button.classList.toggle("active", button.dataset.page === selected));
-  document.getElementById("sidebar").classList.remove("open");
+  closeSidebar();
   if (selected === "overview") {
     content.innerHTML = overviewMarkup;
     const date = content.querySelector(".overline");
