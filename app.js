@@ -17,7 +17,7 @@ function notify(message) {
   timer = setTimeout(() => toast.classList.remove("show"), 2300);
 }
 function header(key, action) {
-  return '<div class="page-heading"><div><div class="overline">NEXORA / WORKSPACE</div><h1>' + pages[key][0] + '</h1><p>' + pages[key][1] + '</p></div><button class="primary" data-demo>' + action + '</button></div>';
+  return '<div class="page-heading"><div><div class="overline">NEXORA / WORKSPACE</div><h1>' + pages[key][0] + '</h1><p>' + pages[key][1] + '</p></div><button class="primary" ' + (key === "clients" ? 'type="button" id="addClient"' : 'type="button" data-demo') + '>' + action + '</button></div>';
 }
 function metric(label, value, note, mark) {
   return '<article class="metric"><div class="metric-head">' + label + '<span>' + mark + '</span></div><strong>' + value + '</strong><small>' + note + '</small></article>';
