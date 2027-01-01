@@ -640,7 +640,7 @@ footer{
 .eyebrow{font-size:8px;letter-spacing:1.6px;font-weight:800;color:#8a9580}
 .demo-tag{border:1px solid #dce5d2;background:#f5f8ef;color:#71875c;border-radius:5px;padding:7px 9px;font-size:8px;font-weight:800;letter-spacing:.7px;white-space:nowrap}
 .data-panel{margin-bottom:16px}
-.search-chip{border:1px solid var(--line);border-radius:6px;padding:8px 10px;color:#7d8678;font-size:9px;white-space:nowrap;background:#fafbf8}
+.search-chip{border:1px solid var(--line);border-radius:6px;padding:8px 10px;color:#7d8678;font:9px var(--font);white-space:nowrap;background:#fafbf8;cursor:pointer;transition:.2s}.search-chip:hover{border-color:#c9d5bd;background:#f5f8ef}
 .table-foot{display:flex;justify-content:space-between;gap:12px;padding:13px 10px 4px;color:#92988f;font-size:9px}
 .table-foot span{color:#a3a99f}
 .secondary-grid{grid-template-columns:1fr 1fr}
@@ -704,8 +704,8 @@ footer{
 .member-meta b{font-size:10px}
 .settings-layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:15px;align-items:start}
 .settings-nav{display:grid;gap:5px;padding:8px;background:#e9ece6;border-radius:10px}
-.settings-nav b{padding:12px;border-radius:7px;font-size:10px;color:#7d8678;font-weight:600}
-.settings-nav b.selected{background:#fff;color:#293128;box-shadow:0 2px 8px #1c241008}
+.settings-nav button{border:0;background:transparent;text-align:left;padding:12px;border-radius:7px;font:600 10px var(--font);color:#7d8678;cursor:pointer}
+.settings-nav button.selected{background:#fff;color:#293128;box-shadow:0 2px 8px #1c241008}
 .settings-card{padding:22px}
 .setting-row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:19px 0;border-bottom:1px solid #edf0ea}
 .setting-row:first-of-type{margin-top:10px}
@@ -731,7 +731,7 @@ footer{
 .member-card h3{font-size:11px;margin-top:13px}
 .settings-layout{grid-template-columns:1fr}
 .settings-nav{display:flex;overflow-x:auto;white-space:nowrap}
-.settings-nav b{padding:10px}
+.settings-nav button{padding:10px}
 .settings-card{padding:16px 13px}
 .setting-row{align-items:flex-start;flex-direction:column;gap:8px}
 .setting-row>span{text-align:left}
