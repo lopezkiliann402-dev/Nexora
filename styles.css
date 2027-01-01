@@ -760,3 +760,25 @@ footer{
   .sidebar.open{left:0}
   .menu{position:relative;z-index:11}
 }
+
+
+/* CLIENTES: CONTROLES Y FORMULARIO DE DEMOSTRACIÓN */
+.client-controls{display:flex;gap:12px;align-items:center;margin:20px 0 4px}
+.client-search{display:flex;align-items:center;gap:9px;flex:1;max-width:440px;border:1px solid var(--line);border-radius:7px;padding:0 12px;background:#fafbf8;color:#899184}
+.client-search input{width:100%;border:0;outline:0;background:transparent;padding:11px 0;font:10px var(--font);color:var(--ink)}
+.client-filter{display:flex;align-items:center;gap:8px;color:#899184;font-size:10px}
+.client-filter select{border:1px solid var(--line);border-radius:7px;background:#fafbf8;padding:10px;color:#596159;font:10px var(--font)}
+.client-email{display:block;margin-top:4px;color:#9ba197;font-size:9px}
+.client-actions{display:flex;gap:7px}
+.client-actions button,.secondary-button{border:1px solid var(--line);background:#fafbf8;border-radius:6px;padding:7px 9px;color:#58644f;font:600 9px var(--font)}
+.client-actions button.danger{color:#a45d57}
+.empty-clients{text-align:center;padding:28px;color:#92988f}
+.client-modal{display:none;position:fixed;inset:0;z-index:30;background:#1118;padding:20px;align-items:center;justify-content:center}
+.client-modal.visible{display:flex}
+.client-form{width:min(100%,480px);max-height:90vh;overflow:auto;box-shadow:0 20px 70px #0003}
+.client-form>.panel-head{margin-bottom:18px}
+.client-form label{display:grid;gap:7px;margin:13px 0;color:#65705f;font-size:10px;font-weight:600}
+.client-form input,.client-form select{width:100%;border:1px solid var(--line);border-radius:7px;background:#fafbf8;padding:11px;color:var(--ink);font:11px var(--font);outline-color:#a9c978}
+.modal-close{border:0;background:none;color:#7c8579;font-size:25px}
+.client-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
+@media(max-width:650px){.client-controls{align-items:stretch;flex-direction:column}.client-search{max-width:none}.client-filter{justify-content:space-between}.client-filter select{flex:1}.client-table{min-width:680px}}
