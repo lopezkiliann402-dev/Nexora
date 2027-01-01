@@ -85,6 +85,34 @@ function navigate(key) {
   }
   bindDemoButtons();
 }
-document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => navigate(button.dataset.page)));
-document.getElementById("menu").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
+const sidebar = document.getElementById("sidebar");
+const menuButton = document.getElementById("menu");
+const backdrop = document.createElement("button");
+backdrop.type = "button";
+backdrop.className = "sidebar-backdrop";
+backdrop.setAttribute("aria-label", "Cerrar menú");
+document.body.appendChild(backdrop);
+
+function closeSidebar() {
+  sidebar.classList.remove("open");
+  backdrop.classList.remove("visible");
+  menuButton.setAttribute("aria-expanded", "false");
+}
+function openSidebar() {
+  sidebar.classList.add("open");
+  backdrop.classList.add("visible");
+  menuButton.setAttribute("aria-expanded", "true");
+}
+menuButton.setAttribute("aria-expanded", "false");
+menuButton.addEventListener("click", () => {
+  if (sidebar.classList.contains("open")) closeSidebar();
+  else openSidebar();
+});
+backdrop.addEventListener("click", closeSidebar);
+
+// Delegación: la navegación sigue funcionando aunque el contenido de cada vista cambie.
+document.addEventListener("click", event => {
+  const navButton = event.target.closest("[data-page]");
+  if (navButton) navigate(navButton.dataset.page);
+});
 bindDemoButtons();
