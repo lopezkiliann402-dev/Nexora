@@ -71,13 +71,13 @@ function bindDemoButtons() {
 }
 function navigate(key) {
   const selected = pages[key] ? key : "overview";
-  document.getElementById("title").textContent = pages[selected][0];
-  document.getElementById("subtitle").textContent = pages[selected][1];
   document.getElementById("crumb").textContent = pages[selected][0].replace(" general", "");
   document.querySelectorAll("[data-page]").forEach(button => button.classList.toggle("active", button.dataset.page === selected));
   closeSidebar();
   if (selected === "overview") {
     content.innerHTML = overviewMarkup;
+    document.getElementById("title").textContent = pages.overview[0];
+    document.getElementById("subtitle").textContent = pages.overview[1];
     const date = content.querySelector(".overline");
     if (date) date.textContent = new Intl.DateTimeFormat("es-CO", { weekday:"long", day:"2-digit", month:"long", year:"numeric" }).format(new Date()).toUpperCase();
   } else {
