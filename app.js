@@ -17,7 +17,7 @@ function notify(message) {
   timer = setTimeout(() => toast.classList.remove("show"), 2300);
 }
 function header(key, action) {
-  return '<div class="page-heading"><div><div class="overline">NEXORA / WORKSPACE</div><h1>' + pages[key][0] + '</h1><p>' + pages[key][1] + '</p></div><button class="primary" ' + (key === "clients" ? 'type="button" id="addClient"' : key === "projects" ? 'type="button" id="addProject"' : 'type="button" data-demo') + '>' + action + '</button></div>';
+  return '<div class="page-heading"><div><div class="overline">NEXORA / WORKSPACE</div><h1>' + pages[key][0] + '</h1><p>' + pages[key][1] + '</p></div><button class="primary" ' + (key === "clients" ? 'type="button" id="addClient"' : key === "projects" ? 'type="button" id="addProject"' : key === "finance" ? 'type="button" id="addMovement"' : 'type="button" data-demo') + '>' + action + '</button></div>';
 }
 function metric(label, value, note, mark) {
   return '<article class="metric"><div class="metric-head">' + label + '<span>' + mark + '</span></div><strong>' + value + '</strong><small>' + note + '</small></article>';
@@ -173,6 +173,7 @@ backdrop.addEventListener("click", closeSidebar);
 
 // Delegación: la navegación sigue funcionando aunque el contenido de cada vista cambie.
 document.addEventListener("submit", event => {
+ if(event.target.id==="movementForm"){event.preventDefault();const d=Object.fromEntries(new FormData(event.target).entries()),a=readMovements(),edit=!!editingMovementId;d.amount=Math.max(1,Math.round(Number(d.amount)||0));if(edit){const i=a.findIndex(x=>x.id===editingMovementId);if(i>=0)a[i]={...a[i],...d};}else a.unshift({id:"move-"+Date.now(),...d});if(!writeMovements(a))return;closeMovement();content.innerHTML=views.finance();notify(edit?"Movimiento actualizado.":"Movimiento registrado.");return;}
  if(event.target.id==="projectForm"){event.preventDefault();const data=Object.fromEntries(new FormData(event.target).entries()),items=readProjects(),wasEditing=!!editingProjectId;data.progress=Math.max(0,Math.min(100,Number(data.progress)||0));if(wasEditing){const i=items.findIndex(x=>x.id===editingProjectId);if(i>=0)items[i]={...items[i],...data};}else items.unshift({id:"project-"+Date.now(),...data});if(!writeProjects(items))return;closeProjectModal();content.innerHTML=views.projects();notify(wasEditing?"Proyecto actualizado.":"Proyecto creado.");return;}
  if(event.target.id!=="clientForm")return;event.preventDefault();
  const data=Object.fromEntries(new FormData(event.target).entries()),items=readClients(),wasEditing=!!editingClientId;
@@ -180,9 +181,14 @@ document.addEventListener("submit", event => {
  else items.unshift({id:"client-"+Date.now(),...data});
  if(!writeClients(items))return;closeClientModal();content.innerHTML=views.clients();notify(wasEditing?"Cliente actualizado.":"Cliente añadido.");
 });
-document.addEventListener("input",event=>{if(event.target.id==="projectSearch"){projectQuery=event.target.value;const pos=projectQuery.length;content.innerHTML=views.projects();const input=document.getElementById("projectSearch");input.focus();input.setSelectionRange(pos,pos);return;}if(event.target.id==="clientSearch"){clientQuery=event.target.value;const pos=clientQuery.length;content.innerHTML=views.clients();const input=document.getElementById("clientSearch");input.focus();input.setSelectionRange(pos,pos);}});
-document.addEventListener("change",event=>{if(event.target.id==="projectStatus"){projectFilter=event.target.value;content.innerHTML=views.projects();return;}if(event.target.id==="clientStatus"){clientFilter=event.target.value;content.innerHTML=views.clients();}});
+document.addEventListener("input",event=>{if(event.target.id==="financeSearch"){financeQuery=event.target.value;const p=financeQuery.length;content.innerHTML=views.finance();const el=document.getElementById("financeSearch");el.focus();el.setSelectionRange(p,p);return;}if(event.target.id==="projectSearch"){projectQuery=event.target.value;const pos=projectQuery.length;content.innerHTML=views.projects();const input=document.getElementById("projectSearch");input.focus();input.setSelectionRange(pos,pos);return;}if(event.target.id==="clientSearch"){clientQuery=event.target.value;const pos=clientQuery.length;content.innerHTML=views.clients();const input=document.getElementById("clientSearch");input.focus();input.setSelectionRange(pos,pos);}});
+document.addEventListener("change",event=>{if(event.target.id==="financeType"){financeFilter=event.target.value;content.innerHTML=views.finance();return;}if(event.target.id==="projectStatus"){projectFilter=event.target.value;content.innerHTML=views.projects();return;}if(event.target.id==="clientStatus"){clientFilter=event.target.value;content.innerHTML=views.clients();}});
 document.addEventListener("click", event => {
+ if(event.target.closest("#addMovement")){openMovement();return;}
+ if(event.target.closest("#closeMovement, #cancelMovement")){closeMovement();return;}
+ const em=event.target.closest("[data-edit-movement]");if(em){openMovement(em.dataset.editMovement);return;}
+ const dm=event.target.closest("[data-delete-movement]");if(dm){const item=readMovements().find(x=>x.id===dm.dataset.deleteMovement);if(item&&confirm("¿Eliminar el movimiento ficticio "+item.concept+"?")){if(writeMovements(readMovements().filter(x=>x.id!==item.id))){content.innerHTML=views.finance();notify("Movimiento eliminado.");}}return;}
+ if(event.target.id==="movementModal"){closeMovement();return;}
  if(event.target.closest("#addProject")){openProjectModal();return;}
  if(event.target.closest("#closeProjectModal, #cancelProject")){closeProjectModal();return;}
  const editProject=event.target.closest("[data-edit-project]");if(editProject){openProjectModal(editProject.dataset.editProject);return;}
