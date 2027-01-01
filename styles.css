@@ -793,3 +793,9 @@ footer{
 .project-progress-cell i em{display:block;height:100%;border-radius:8px;background:#a9ca75}
 .project-progress-cell small{font-size:8px;color:#899184}
 .status.complete{background:#e8f2eb;color:#568263}
+
+/* FINANZAS */
+.money-in{color:#64864f;font-weight:700}
+.money-out{color:#a46b58;font-weight:700}
+.finance-table{min-width:820px}
+.finance-table td{vertical-align:middle}
