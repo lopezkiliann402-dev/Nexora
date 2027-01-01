@@ -17,7 +17,7 @@ function notify(message) {
   timer = setTimeout(() => toast.classList.remove("show"), 2300);
 }
 function header(key, action) {
-  return '<div class="page-heading"><div><div class="overline">NEXORA / WORKSPACE</div><h1>' + pages[key][0] + '</h1><p>' + pages[key][1] + '</p></div><button class="primary" ' + (key === "clients" ? 'type="button" id="addClient"' : key === "projects" ? 'type="button" id="addProject"' : key === "finance" ? 'type="button" id="addMovement"' : 'type="button" data-demo') + '>' + action + '</button></div>';
+  return '<div class="page-heading"><div><div class="overline">NEXORA / WORKSPACE</div><h1>' + pages[key][0] + '</h1><p>' + pages[key][1] + '</p></div><button class="primary" ' + (key === "clients" ? 'type="button" id="addClient"' : key === "projects" ? 'type="button" id="addProject"' : key === "finance" ? 'type="button" id="addMovement"' : key === "team" ? 'type="button" id="addTeamMember"' : 'type="button" data-demo') + '>' + action + '</button></div>';
 }
 function metric(label, value, note, mark) {
   return '<article class="metric"><div class="metric-head">' + label + '<span>' + mark + '</span></div><strong>' + value + '</strong><small>' + note + '</small></article>';
@@ -26,12 +26,7 @@ const views = {
 clients: function() { return renderClients(); },
 projects: function() { return renderProjects(); },
 finance: function() { return renderFinance(); },
-team: function() {
-return header("team","＋ Invitar integrante") +
-'<div class="page-toolbar"><div><span class="eyebrow">PERSONAS</span><h2>Tu equipo de trabajo</h2><p>Roles y responsabilidades de ejemplo.</p></div><span class="demo-tag">DATOS DE DEMOSTRACIÓN</span></div>' +
-'<div class="metrics">' + metric("Integrantes","12","Personas en el equipo","♧") + metric("Disponibles","08","Capacidad actual","●") + metric("En proyectos","04","Con tareas asignadas","▤") + metric("Áreas","03","Equipos de trabajo","⌘") + '</div>' +
-'<div class="team-grid"><article class="panel member-card"><div class="member-top"><div class="member-avatar">LM</div><span class="status doing">Disponible</span></div><h3>Laura Méndez</h3><p>Diseño y dirección creativa</p><div class="member-meta"><span>PROYECTOS ACTIVOS</span><b>03</b></div></article><article class="panel member-card"><div class="member-top"><div class="member-avatar purple">DR</div><span class="status doing">Disponible</span></div><h3>Daniel Rojas</h3><p>Desarrollo web</p><div class="member-meta"><span>PROYECTOS ACTIVOS</span><b>02</b></div></article><article class="panel member-card"><div class="member-top"><div class="member-avatar gold">CR</div><span class="status review">Ocupada</span></div><h3>Camila Ruiz</h3><p>Marketing y comunicación</p><div class="member-meta"><span>PROYECTOS ACTIVOS</span><b>04</b></div></article><article class="panel member-card"><div class="member-top"><div class="member-avatar blue">MG</div><span class="status doing">Disponible</span></div><h3>Mateo Gil</h3><p>Operaciones</p><div class="member-meta"><span>PROYECTOS ACTIVOS</span><b>01</b></div></article></div>';
-},
+team: function() { return renderTeam(); },
 settings: function() {
 return header("settings","Guardar cambios") +
 '<div class="page-toolbar"><div><span class="eyebrow">PREFERENCIAS</span><h2>Personaliza tu espacio</h2><p>Esta vista muestra la organización prevista para la configuración.</p></div><span class="demo-tag">VISTA PRELIMINAR</span></div>' +
@@ -139,6 +134,58 @@ function openClientModal(id) {
 }
 function closeClientModal(){const modal=document.getElementById("clientModal");if(modal){modal.classList.remove("visible");modal.setAttribute("aria-hidden","true");}editingClientId=null;}
 
+
+const TEAM_KEY = "nexora_demo_team_v1";
+const demoTeam = [
+ {id:"team-demo-1",name:"Laura Méndez",role:"Directora creativa",area:"Diseño",email:"laura@example.test",status:"Disponible",projects:3},
+ {id:"team-demo-2",name:"Daniel Rojas",role:"Desarrollador web",area:"Tecnología",email:"daniel@example.test",status:"Disponible",projects:2},
+ {id:"team-demo-3",name:"Camila Ruiz",role:"Especialista de marketing",area:"Marketing",email:"camila@example.test",status:"Ocupado",projects:4},
+ {id:"team-demo-4",name:"Mateo Gil",role:"Coordinador de operaciones",area:"Operaciones",email:"mateo@example.test",status:"Disponible",projects:1}
+];
+let teamQuery = "", teamFilter = "Todos", editingTeamId = null;
+function readTeam(){
+ try{
+  const raw=localStorage.getItem(TEAM_KEY);
+  if(raw===null){localStorage.setItem(TEAM_KEY,JSON.stringify(demoTeam));return demoTeam.slice();}
+  const data=JSON.parse(raw);return Array.isArray(data)?data:demoTeam.slice();
+ }catch(e){return demoTeam.slice();}
+}
+function writeTeam(items){
+ try{localStorage.setItem(TEAM_KEY,JSON.stringify(items));return true;}
+ catch(e){notify("No se pudo guardar en este navegador.");return false;}
+}
+function initials(name){
+ return String(name||"").trim().split(/\\s+/).slice(0,2).map(x=>x.charAt(0).toUpperCase()).join("");
+}
+function renderTeam(){
+ const items=readTeam();
+ const filtered=items.filter(x=>[x.name,x.role,x.area,x.email].join(" ").toLowerCase().includes(teamQuery.toLowerCase())&&(teamFilter==="Todos"||x.status===teamFilter));
+ const available=items.filter(x=>x.status==="Disponible").length;
+ const occupied=items.filter(x=>x.status==="Ocupado").length;
+ const areas=new Set(items.map(x=>String(x.area||"").trim()).filter(Boolean)).size;
+ return header("team","＋ Añadir integrante")+
+ '<div class="page-toolbar"><div><span class="eyebrow">PERSONAS</span><h2>Tu equipo de trabajo</h2><p>Administra integrantes, cargos y responsabilidades.</p></div><span class="demo-tag">DATOS FICTICIOS · LOCALES</span></div>'+
+ '<div class="metrics">'+metric("Integrantes",String(items.length),"Registros en este navegador","♧")+metric("Disponibles",String(available),"Disponibles para trabajar","●")+metric("Ocupados",String(occupied),"Con trabajo asignado","▤")+metric("Áreas",String(areas),"Áreas representadas","⌘")+'</div>'+
+ '<section class="panel data-panel"><div class="panel-head"><div><h2>Directorio del equipo</h2><p>Busca, filtra y administra integrantes de prueba.</p></div><button type="button" class="primary" id="addTeamMember">＋ Añadir integrante</button></div>'+
+ '<div class="client-controls"><label class="client-search">⌕ <input id="teamSearch" type="search" placeholder="Buscar nombre, cargo o área..." value="'+safeText(teamQuery)+'"></label><label class="client-filter">Estado <select id="teamStatus"><option>Todos</option><option'+(teamFilter==="Disponible"?" selected":"")+'>Disponible</option><option'+(teamFilter==="Ocupado"?" selected":"")+'>Ocupado</option><option'+(teamFilter==="Inactivo"?" selected":"")+'>Inactivo</option></select></label></div>'+
+ '<div class="table-scroll"><table class="team-table"><thead><tr><th>INTEGRANTE</th><th>CARGO</th><th>ÁREA</th><th>ESTADO</th><th>PROYECTOS</th><th>ACCIONES</th></tr></thead><tbody>'+
+ (filtered.length?filtered.map(x=>'<tr><td><b>'+safeText(x.name)+'</b><small class="client-email">'+safeText(x.email||"Sin correo")+'</small></td><td>'+safeText(x.role)+'</td><td>'+safeText(x.area)+'</td><td><span class="status '+(x.status==="Disponible"?"doing":x.status==="Ocupado"?"review":"waiting")+'">'+safeText(x.status)+'</span></td><td>'+Math.max(0,Number(x.projects)||0)+'</td><td><div class="client-actions"><button type="button" data-edit-team="'+safeText(x.id)+'">Editar</button><button type="button" class="danger" data-delete-team="'+safeText(x.id)+'">Eliminar</button></div></td></tr>').join(""):'<tr><td colspan="6" class="empty-clients">No hay integrantes que coincidan.</td></tr>')+
+ '</tbody></table></div><div class="table-foot">Mostrando '+filtered.length+' de '+items.length+' integrantes <span>Solo se guardan en este navegador.</span></div></section>'+
+ '<div class="client-modal" id="teamModal" aria-hidden="true"><form class="panel client-form" id="teamForm"><div class="panel-head"><div><h2 id="teamFormTitle">Añadir integrante</h2><p>Información ficticia de prueba.</p></div><button type="button" class="modal-close" id="closeTeamModal">×</button></div>'+
+ '<label>Nombre completo<input name="name" required maxlength="80"></label><label>Correo electrónico<input name="email" type="email" maxlength="120"></label><label>Cargo o responsabilidad<input name="role" required maxlength="80"></label><label>Área<input name="area" required maxlength="60"></label><label>Estado<select name="status"><option>Disponible</option><option>Ocupado</option><option>Inactivo</option></select></label><label>Proyectos asignados<input name="projects" type="number" min="0" max="99" step="1" value="0" required></label><div class="client-form-actions"><button type="button" class="secondary-button" id="cancelTeam">Cancelar</button><button type="submit" class="primary">Guardar integrante</button></div></form></div>';
+}
+function openTeamModal(id){
+ const modal=document.getElementById("teamModal"),form=document.getElementById("teamForm");if(!modal||!form)return;
+ editingTeamId=id||null;form.reset();const item=id?readTeam().find(x=>x.id===id):null;
+ document.getElementById("teamFormTitle").textContent=item?"Editar integrante":"Añadir integrante";
+ if(item)Object.keys(item).forEach(k=>{if(form.elements[k])form.elements[k].value=item[k];});
+ modal.classList.add("visible");modal.setAttribute("aria-hidden","false");form.elements.name.focus();
+}
+function closeTeamModal(){
+ const modal=document.getElementById("teamModal");if(modal){modal.classList.remove("visible");modal.setAttribute("aria-hidden","true");}
+ editingTeamId=null;
+}
+
 function bindDemoButtons() {
   // Los controles de demostración se gestionan mediante delegación global.
 }
@@ -185,6 +232,7 @@ backdrop.addEventListener("click", closeSidebar);
 // Delegación: la navegación sigue funcionando aunque el contenido de cada vista cambie.
 document.addEventListener("submit", event => {
  if(event.target.id==="movementForm"){event.preventDefault();const d=Object.fromEntries(new FormData(event.target).entries()),a=readMovements(),edit=!!editingMovementId;d.amount=Math.max(1,parseCOP(d.amount));if(edit){const i=a.findIndex(x=>x.id===editingMovementId);if(i>=0)a[i]={...a[i],...d};}else a.unshift({id:"move-"+Date.now(),...d});if(!writeMovements(a))return;closeMovement();content.innerHTML=views.finance();notify(edit?"Movimiento actualizado.":"Movimiento registrado.");return;}
+ if(event.target.id==="teamForm"){event.preventDefault();const data=Object.fromEntries(new FormData(event.target).entries()),items=readTeam(),wasEditing=!!editingTeamId;data.projects=Math.max(0,Math.min(99,Number(data.projects)||0));if(wasEditing){const i=items.findIndex(x=>x.id===editingTeamId);if(i>=0)items[i]={...items[i],...data};}else items.unshift({id:"team-"+Date.now(),...data});if(!writeTeam(items))return;closeTeamModal();content.innerHTML=views.team();notify(wasEditing?"Integrante actualizado.":"Integrante añadido.");return;}
  if(event.target.id==="projectForm"){event.preventDefault();const data=Object.fromEntries(new FormData(event.target).entries()),items=readProjects(),wasEditing=!!editingProjectId;data.progress=Math.max(0,Math.min(100,Number(data.progress)||0));if(wasEditing){const i=items.findIndex(x=>x.id===editingProjectId);if(i>=0)items[i]={...items[i],...data};}else items.unshift({id:"project-"+Date.now(),...data});if(!writeProjects(items))return;closeProjectModal();content.innerHTML=views.projects();notify(wasEditing?"Proyecto actualizado.":"Proyecto creado.");return;}
  if(event.target.id!=="clientForm")return;event.preventDefault();
  const data=Object.fromEntries(new FormData(event.target).entries()),items=readClients(),wasEditing=!!editingClientId;
@@ -192,8 +240,8 @@ document.addEventListener("submit", event => {
  else items.unshift({id:"client-"+Date.now(),...data});
  if(!writeClients(items))return;closeClientModal();content.innerHTML=views.clients();notify(wasEditing?"Cliente actualizado.":"Cliente añadido.");
 });
-document.addEventListener("input",event=>{if(event.target.name==="amount"&&event.target.form?.id==="movementForm"){formatCOPInput(event.target);return;}if(event.target.id==="financeSearch"){financeQuery=event.target.value;const p=financeQuery.length;content.innerHTML=views.finance();const el=document.getElementById("financeSearch");el.focus();el.setSelectionRange(p,p);return;}if(event.target.id==="projectSearch"){projectQuery=event.target.value;const pos=projectQuery.length;content.innerHTML=views.projects();const input=document.getElementById("projectSearch");input.focus();input.setSelectionRange(pos,pos);return;}if(event.target.id==="clientSearch"){clientQuery=event.target.value;const pos=clientQuery.length;content.innerHTML=views.clients();const input=document.getElementById("clientSearch");input.focus();input.setSelectionRange(pos,pos);}});
-document.addEventListener("change",event=>{if(event.target.id==="financeType"){financeFilter=event.target.value;content.innerHTML=views.finance();return;}if(event.target.id==="projectStatus"){projectFilter=event.target.value;content.innerHTML=views.projects();return;}if(event.target.id==="clientStatus"){clientFilter=event.target.value;content.innerHTML=views.clients();}});
+document.addEventListener("input",event=>{if(event.target.name==="amount"&&event.target.form?.id==="movementForm"){formatCOPInput(event.target);return;}if(event.target.id==="financeSearch"){financeQuery=event.target.value;const p=financeQuery.length;content.innerHTML=views.finance();const el=document.getElementById("financeSearch");el.focus();el.setSelectionRange(p,p);return;}if(event.target.id==="projectSearch"){projectQuery=event.target.value;const pos=projectQuery.length;content.innerHTML=views.projects();const input=document.getElementById("projectSearch");input.focus();input.setSelectionRange(pos,pos);return;}if(event.target.id==="teamSearch"){teamQuery=event.target.value;const pos=teamQuery.length;content.innerHTML=views.team();const input=document.getElementById("teamSearch");input.focus();input.setSelectionRange(pos,pos);return;}if(event.target.id==="clientSearch"){clientQuery=event.target.value;const pos=clientQuery.length;content.innerHTML=views.clients();const input=document.getElementById("clientSearch");input.focus();input.setSelectionRange(pos,pos);}});
+document.addEventListener("change",event=>{if(event.target.id==="financeType"){financeFilter=event.target.value;content.innerHTML=views.finance();return;}if(event.target.id==="projectStatus"){projectFilter=event.target.value;content.innerHTML=views.projects();return;}if(event.target.id==="teamStatus"){teamFilter=event.target.value;content.innerHTML=views.team();return;}if(event.target.id==="clientStatus"){clientFilter=event.target.value;content.innerHTML=views.clients();}});
 document.addEventListener("click", event => {
  if(event.target.closest("#addMovement, [data-open-movement]")){openMovement();return;}
  if(event.target.closest("#closeMovement, #cancelMovement")){closeMovement();return;}
@@ -205,6 +253,11 @@ document.addEventListener("click", event => {
  const editProject=event.target.closest("[data-edit-project]");if(editProject){openProjectModal(editProject.dataset.editProject);return;}
  const deleteProject=event.target.closest("[data-delete-project]");if(deleteProject){const item=readProjects().find(x=>x.id===deleteProject.dataset.deleteProject);if(item&&confirm("¿Eliminar el proyecto ficticio "+item.name+"?")){if(writeProjects(readProjects().filter(x=>x.id!==item.id))){content.innerHTML=views.projects();notify("Proyecto eliminado.");}}return;}
  if(event.target.id==="projectModal"){closeProjectModal();return;}
+ if(event.target.closest("#addTeamMember")){openTeamModal();return;}
+ if(event.target.closest("#closeTeamModal, #cancelTeam")){closeTeamModal();return;}
+ const editTeam=event.target.closest("[data-edit-team]");if(editTeam){openTeamModal(editTeam.dataset.editTeam);return;}
+ const deleteTeam=event.target.closest("[data-delete-team]");if(deleteTeam){const item=readTeam().find(x=>x.id===deleteTeam.dataset.deleteTeam);if(item&&confirm("¿Eliminar a "+item.name+" del equipo ficticio?")){if(writeTeam(readTeam().filter(x=>x.id!==item.id))){content.innerHTML=views.team();notify("Integrante eliminado.");}}return;}
+ if(event.target.id==="teamModal"){closeTeamModal();return;}
  if(event.target.closest("#addClient")){openClientModal();return;}
  if(event.target.closest("#closeClientModal, #cancelClient")){closeClientModal();return;}
  const edit=event.target.closest("[data-edit-client]");if(edit){openClientModal(edit.dataset.editClient);return;}
