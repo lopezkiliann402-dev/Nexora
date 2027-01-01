@@ -782,3 +782,14 @@ footer{
 .modal-close{border:0;background:none;color:#7c8579;font-size:25px}
 .client-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
 @media(max-width:650px){.client-controls{align-items:stretch;flex-direction:column}.client-search{max-width:none}.client-filter{justify-content:space-between}.client-filter select{flex:1}.client-table{min-width:680px}}
+
+
+/* PROYECTOS: TABLA Y AVANCE */
+.project-table{min-width:900px}
+.project-table td{vertical-align:middle}
+.project-table td:first-child{min-width:175px;white-space:normal}
+.project-progress-cell{display:flex;align-items:center;gap:8px;min-width:85px}
+.project-progress-cell i{display:block;width:58px;height:5px;border-radius:8px;background:#edf0e9;overflow:hidden}
+.project-progress-cell i em{display:block;height:100%;border-radius:8px;background:#a9ca75}
+.project-progress-cell small{font-size:8px;color:#899184}
+.status.complete{background:#e8f2eb;color:#568263}
