@@ -53,15 +53,15 @@ function writeMovements(x){try{localStorage.setItem(FINANCE_KEY,JSON.stringify(x
 function money(v){return "$"+Math.round(Number(v)||0).toLocaleString("es-CO");}
 function formatCOPInput(input){
  const start=input.selectionStart??input.value.length;
- const digitsBefore=input.value.slice(0,start).replace(/\\D/g,"").length;
- const digits=input.value.replace(/\\D/g,"");
- const formatted=digits.replace(/\\B(?=(\\d{3})+(?!\\d))/g,".");
+ const digitsBefore=input.value.slice(0,start).replace(/\D/g,"").length;
+ const digits=input.value.replace(/\D/g,"");
+ const formatted=digits.replace(/\B(?=(\d{3})+(?!\d))/g,".");
  input.value=formatted;
  let pos=0,count=0;
- while(pos<formatted.length&&count<digitsBefore){if(/\\d/.test(formatted[pos]))count++;pos++;}
+ while(pos<formatted.length&&count<digitsBefore){if(/\d/.test(formatted[pos]))count++;pos++;}
  input.setSelectionRange(pos,pos);
 }
-function parseCOP(value){return Number(String(value??"").replace(/\\D/g,""))||0;}
+function parseCOP(value){return Number(String(value??"").replace(/\D/g,""))||0;}
 function renderFinance(){
 const all=readMovements(),income=all.filter(x=>x.type==="Ingreso"&&x.status!=="Pendiente").reduce((n,x)=>n+Number(x.amount),0),expenses=all.filter(x=>x.type==="Gasto"&&x.status==="Pagado").reduce((n,x)=>n+Number(x.amount),0),due=all.filter(x=>x.type==="Ingreso"&&x.status==="Pendiente").reduce((n,x)=>n+Number(x.amount),0);
 const rows=all.filter(x=>([x.concept,x.category,x.type].join(" ").toLowerCase().includes(financeQuery.toLowerCase()))&&(financeFilter==="Todos"||x.type===financeFilter));
