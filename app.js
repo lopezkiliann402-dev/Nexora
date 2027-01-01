@@ -17,23 +17,14 @@ function notify(message) {
   timer = setTimeout(() => toast.classList.remove("show"), 2300);
 }
 function header(key, action) {
-  return '<div class="page-heading"><div><div class="overline">NEXORA / WORKSPACE</div><h1>' + pages[key][0] + '</h1><p>' + pages[key][1] + '</p></div><button class="primary" ' + (key === "clients" ? 'type="button" id="addClient"' : 'type="button" data-demo') + '>' + action + '</button></div>';
+  return '<div class="page-heading"><div><div class="overline">NEXORA / WORKSPACE</div><h1>' + pages[key][0] + '</h1><p>' + pages[key][1] + '</p></div><button class="primary" ' + ((key === "clients" || key === "projects") ? 'type="button" id="addClient"' : 'type="button" data-demo') + '>' + action + '</button></div>';
 }
 function metric(label, value, note, mark) {
   return '<article class="metric"><div class="metric-head">' + label + '<span>' + mark + '</span></div><strong>' + value + '</strong><small>' + note + '</small></article>';
 }
 const views = {
 clients: function() { return renderClients(); },
-projects: function() {
-return header("projects","＋ Crear proyecto") +
-'<div class="page-toolbar"><div><span class="eyebrow">SEGUIMIENTO</span><h2>Vista general de proyectos</h2><p>Prioridades y entregas del equipo.</p></div><span class="demo-tag">DATOS DE DEMOSTRACIÓN</span></div>' +
-'<div class="metrics">' + metric("En ejecución","18","Proyectos abiertos","▤") + metric("En revisión","04","Esperando aprobación","◷") + metric("Entregados","36","Acumulado del periodo","✓") + metric("A tiempo","94%","Cumplimiento estimado","↗") + '</div>' +
-'<section class="panel data-panel"><div class="panel-head"><div><h2>Todos los proyectos</h2><p>Responsables, estado y avance</p></div><button type="button" class="search-chip" data-demo>Filtrar proyectos⌄</button></div><div class="project-list">' +
-'<article class="project-item"><div class="project-symbol">AV</div><div class="project-info"><div class="project-title"><b>Identidad visual — Arista</b><span class="status doing">En progreso</span></div><p>Diseño de marca · Laura Méndez</p><div class="project-progress"><i><em style="width:72%"></em></i><small>72%</small></div></div><div class="project-date"><small>FECHA LÍMITE</small><b>08 ene, 2027</b></div></article>' +
-'<article class="project-item"><div class="project-symbol violet">PN</div><div class="project-info"><div class="project-title"><b>Portal web — Norte</b><span class="status review">En revisión</span></div><p>Desarrollo web · Daniel Rojas</p><div class="project-progress"><i><em style="width:90%"></em></i><small>90%</small></div></div><div class="project-date"><small>FECHA LÍMITE</small><b>12 ene, 2027</b></div></article>' +
-'<article class="project-item"><div class="project-symbol amber">CL</div><div class="project-info"><div class="project-title"><b>Campaña de lanzamiento</b><span class="status waiting">Pendiente</span></div><p>Marketing · Camila Ruiz</p><div class="project-progress"><i><em style="width:25%"></em></i><small>25%</small></div></div><div class="project-date"><small>FECHA LÍMITE</small><b>19 ene, 2027</b></div></article>' +
-'<article class="project-item"><div class="project-symbol blue">SA</div><div class="project-info"><div class="project-title"><b>Sistema de atención</b><span class="status doing">En progreso</span></div><p>Operaciones · Mateo Gil</p><div class="project-progress"><i><em style="width:48%"></em></i><small>48%</small></div></div><div class="project-date"><small>FECHA LÍMITE</small><b>24 ene, 2027</b></div></article></div></section>';
-},
+projects: function() { return renderProjects(); },
 finance: function() {
 return header("finance","＋ Registrar movimiento") +
 '<div class="page-toolbar"><div><span class="eyebrow">CONTROL FINANCIERO</span><h2>Panorama financiero</h2><p>Indicadores y movimientos de ejemplo.</p></div><span class="demo-tag">DATOS DE DEMOSTRACIÓN</span></div>' +
@@ -53,6 +44,36 @@ return header("settings","Guardar cambios") +
 '<div class="settings-layout"><nav class="settings-nav" aria-label="Secciones de configuración"><button type="button" class="selected" aria-current="page" data-demo>General</button><button type="button" data-demo>Perfil del negocio</button><button type="button" data-demo>Notificaciones</button><button type="button" data-demo>Seguridad</button></nav><section class="panel settings-card"><div class="panel-head"><div><h2>Información general</h2><p>Datos principales del espacio de trabajo.</p></div></div><div class="setting-row"><div><b>Nombre del espacio</b><small>Nombre visible en el panel.</small></div><span>NEXORA Workspace</span></div><div class="setting-row"><div><b>Idioma</b><small>Idioma de la interfaz.</small></div><span>Español (Latinoamérica)</span></div><div class="setting-row"><div><b>Zona horaria</b><small>Se utilizará para fechas y actividad.</small></div><span>Colombia · UTC−5</span></div><div class="setting-row"><div><b>Tipo de espacio</b><small>Organización actual.</small></div><span>Empresa</span></div><div class="settings-foot">Los controles de edición y guardado se implementarán posteriormente.</div></section></div>';
 }
 };
+
+
+const PROJECTS_KEY = "nexora_demo_projects_v1";
+const demoProjects = [
+{id:"project-demo-1",name:"Identidad visual — Arista",client:"Estudio Arista",responsible:"Laura Méndez",status:"En progreso",progress:72,dueDate:"2027-01-08",description:"Diseño de identidad y sistema visual."},
+{id:"project-demo-2",name:"Portal web — Norte",client:"Comercial Norte",responsible:"Daniel Rojas",status:"En revisión",progress:90,dueDate:"2027-01-12",description:"Desarrollo y revisión del portal web."},
+{id:"project-demo-3",name:"Campaña de lanzamiento",client:"Casa Norte",responsible:"Camila Ruiz",status:"Pendiente",progress:25,dueDate:"2027-01-19",description:"Preparación de campaña de lanzamiento."},
+{id:"project-demo-4",name:"Sistema de atención",client:"Grupo Vértice",responsible:"Mateo Gil",status:"En progreso",progress:48,dueDate:"2027-01-24",description:"Flujo de atención y seguimiento."}
+];
+let projectFilter = "Todos", projectQuery = "", editingProjectId = null;
+function readProjects(){try{const raw=localStorage.getItem(PROJECTS_KEY);if(raw===null){localStorage.setItem(PROJECTS_KEY,JSON.stringify(demoProjects));return demoProjects.slice();}const data=JSON.parse(raw);return Array.isArray(data)?data:demoProjects.slice();}catch(e){return demoProjects.slice();}}
+function writeProjects(items){try{localStorage.setItem(PROJECTS_KEY,JSON.stringify(items));return true;}catch(e){notify("No se pudo guardar en este navegador.");return false;}}
+function projectDate(value){if(!value)return "Sin fecha";const p=value.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:safeText(value);}
+function projectStatusClass(status){return status==="En progreso"?"doing":status==="En revisión"?"review":status==="Completado"?"complete":"waiting";}
+function renderProjects(){
+ const items=readProjects(),filtered=items.filter(x=>[x.name,x.client,x.responsible,x.description].join(" ").toLowerCase().includes(projectQuery.toLowerCase())&&(projectFilter==="Todos"||x.status===projectFilter));
+ const count=s=>items.filter(x=>x.status===s).length,average=items.length?Math.round(items.reduce((n,x)=>n+Number(x.progress||0),0)/items.length):0;
+ return header("projects","＋ Crear proyecto")+
+ '<div class="page-toolbar"><div><span class="eyebrow">SEGUIMIENTO</span><h2>Control de proyectos</h2><p>Organiza entregas, responsables y avance.</p></div><span class="demo-tag">MODO DEMOSTRACIÓN · DATOS LOCALES</span></div>'+
+ '<div class="metrics">'+metric("Proyectos",String(items.length),"Registros en este navegador","▤")+metric("En progreso",String(count("En progreso")),"Trabajo en ejecución","◷")+metric("En revisión",String(count("En revisión")),"Esperando aprobación","⌕")+metric("Avance promedio",average+"%","Progreso de los proyectos","↗")+'</div>'+
+ '<section class="panel data-panel"><div class="panel-head"><div><h2>Todos los proyectos</h2><p>Administra los registros de demostración.</p></div><button type="button" class="primary" id="addProject">＋ Crear proyecto</button></div>'+
+ '<div class="client-controls"><label class="client-search">⌕ <input id="projectSearch" type="search" placeholder="Buscar proyecto, cliente o responsable..." value="'+safeText(projectQuery)+'"></label><label class="client-filter">Estado <select id="projectStatus"><option>Todos</option><option'+(projectFilter==="Pendiente"?" selected":"")+'>Pendiente</option><option'+(projectFilter==="En progreso"?" selected":"")+'>En progreso</option><option'+(projectFilter==="En revisión"?" selected":"")+'>En revisión</option><option'+(projectFilter==="Completado"?" selected":"")+'>Completado</option></select></label></div>'+
+ '<div class="table-scroll"><table class="project-table"><thead><tr><th>PROYECTO</th><th>CLIENTE</th><th>RESPONSABLE</th><th>ESTADO</th><th>AVANCE</th><th>FECHA LÍMITE</th><th>ACCIONES</th></tr></thead><tbody>'+
+ (filtered.length?filtered.map(x=>'<tr><td><b>'+safeText(x.name)+'</b><small class="client-email">'+safeText(x.description||"Sin descripción")+'</small></td><td>'+safeText(x.client||"—")+'</td><td>'+safeText(x.responsible||"—")+'</td><td><span class="status '+projectStatusClass(x.status)+'">'+safeText(x.status)+'</span></td><td><div class="project-progress-cell"><i><em style="width:'+Math.max(0,Math.min(100,Number(x.progress)||0))+'%"></em></i><small>'+Math.max(0,Math.min(100,Number(x.progress)||0))+'%</small></div></td><td>'+projectDate(x.dueDate)+'</td><td><div class="client-actions"><button type="button" data-edit-project="'+safeText(x.id)+'">Editar</button><button type="button" class="danger" data-delete-project="'+safeText(x.id)+'">Eliminar</button></div></td></tr>').join(""):'<tr><td colspan="7" class="empty-clients">No hay proyectos que coincidan.</td></tr>')+
+ '</tbody></table></div><div class="table-foot">Mostrando '+filtered.length+' de '+items.length+' proyectos <span>Solo se guardan en este navegador.</span></div></section>'+
+ '<div class="client-modal" id="projectModal" aria-hidden="true"><form class="panel client-form" id="projectForm"><div class="panel-head"><div><h2 id="projectFormTitle">Crear proyecto</h2><p>Información ficticia de prueba.</p></div><button type="button" class="modal-close" id="closeProjectModal">×</button></div>'+
+ '<label>Nombre del proyecto<input name="name" required maxlength="100></label><label>Cliente o empresa<input name="client" maxlength="100"></label><label>Responsable<input name="responsible" maxlength="80"></label><label>Descripción<input name="description" maxlength="180"></label><label>Estado<select name="status"><option>Pendiente</option><option>En progreso</option><option>En revisión</option><option>Completado</option></select></label><label>Porcentaje de avance<input name="progress" type="number" min="0" max="100" step="1" value="0" required></label><label>Fecha límite<input name="dueDate" type="date"></label><div class="client-form-actions"><button type="button" class="secondary-button" id="cancelProject">Cancelar</button><button type="submit" class="primary">Guardar proyecto</button></div></form></div>';
+}
+function openProjectModal(id){const modal=document.getElementById("projectModal"),form=document.getElementById("projectForm");if(!modal||!form)return;editingProjectId=id||null;form.reset();const item=id?readProjects().find(x=>x.id===id):null;document.getElementById("projectFormTitle").textContent=item?"Editar proyecto":"Crear proyecto";if(item)Object.keys(item).forEach(k=>{if(form.elements[k])form.elements[k].value=item[k];});modal.classList.add("visible");modal.setAttribute("aria-hidden","false");form.elements.name.focus();}
+function closeProjectModal(){const modal=document.getElementById("projectModal");if(modal){modal.classList.remove("visible");modal.setAttribute("aria-hidden","true");}editingProjectId=null;}
 
 const CLIENTS_KEY = "nexora_demo_clients_v1";
 const demoClients = [
@@ -139,15 +160,21 @@ backdrop.addEventListener("click", closeSidebar);
 
 // Delegación: la navegación sigue funcionando aunque el contenido de cada vista cambie.
 document.addEventListener("submit", event => {
+ if(event.target.id==="projectForm"){event.preventDefault();const data=Object.fromEntries(new FormData(event.target).entries()),items=readProjects(),wasEditing=!!editingProjectId;data.progress=Math.max(0,Math.min(100,Number(data.progress)||0));if(wasEditing){const i=items.findIndex(x=>x.id===editingProjectId);if(i>=0)items[i]={...items[i],...data};}else items.unshift({id:"project-"+Date.now(),...data});if(!writeProjects(items))return;closeProjectModal();content.innerHTML=views.projects();notify(wasEditing?"Proyecto actualizado.":"Proyecto creado.");return;}
  if(event.target.id!=="clientForm")return;event.preventDefault();
  const data=Object.fromEntries(new FormData(event.target).entries()),items=readClients(),wasEditing=!!editingClientId;
  if(wasEditing){const i=items.findIndex(x=>x.id===editingClientId);if(i>=0)items[i]={...items[i],...data};}
  else items.unshift({id:"client-"+Date.now(),...data});
  if(!writeClients(items))return;closeClientModal();content.innerHTML=views.clients();notify(wasEditing?"Cliente actualizado.":"Cliente añadido.");
 });
-document.addEventListener("input",event=>{if(event.target.id==="clientSearch"){clientQuery=event.target.value;const pos=clientQuery.length;content.innerHTML=views.clients();const input=document.getElementById("clientSearch");input.focus();input.setSelectionRange(pos,pos);}});
-document.addEventListener("change",event=>{if(event.target.id==="clientStatus"){clientFilter=event.target.value;content.innerHTML=views.clients();}});
+document.addEventListener("input",event=>{if(event.target.id==="projectSearch"){projectQuery=event.target.value;const pos=projectQuery.length;content.innerHTML=views.projects();const input=document.getElementById("projectSearch");input.focus();input.setSelectionRange(pos,pos);return;}if(event.target.id==="clientSearch"){clientQuery=event.target.value;const pos=clientQuery.length;content.innerHTML=views.clients();const input=document.getElementById("clientSearch");input.focus();input.setSelectionRange(pos,pos);}});
+document.addEventListener("change",event=>{if(event.target.id==="projectStatus"){projectFilter=event.target.value;content.innerHTML=views.projects();return;}if(event.target.id==="clientStatus"){clientFilter=event.target.value;content.innerHTML=views.clients();}});
 document.addEventListener("click", event => {
+ if(event.target.closest("#addProject")){openProjectModal();return;}
+ if(event.target.closest("#closeProjectModal, #cancelProject")){closeProjectModal();return;}
+ const editProject=event.target.closest("[data-edit-project]");if(editProject){openProjectModal(editProject.dataset.editProject);return;}
+ const deleteProject=event.target.closest("[data-delete-project]");if(deleteProject){const item=readProjects().find(x=>x.id===deleteProject.dataset.deleteProject);if(item&&confirm("¿Eliminar el proyecto ficticio "+item.name+"?")){if(writeProjects(readProjects().filter(x=>x.id!==item.id))){content.innerHTML=views.projects();notify("Proyecto eliminado.");}}return;}
+ if(event.target.id==="projectModal"){closeProjectModal();return;}
  if(event.target.closest("#addClient")){openClientModal();return;}
  if(event.target.closest("#closeClientModal, #cancelClient")){closeClientModal();return;}
  const edit=event.target.closest("[data-edit-client]");if(edit){openClientModal(edit.dataset.editClient);return;}
