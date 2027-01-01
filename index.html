@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f7f5"><meta name="description" content="NEXORA — plataforma de gestión empresarial">
+<title>NEXORA — Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="#"><span class="brand-icon">N</span><span>NEXORA</span></a>
+<div class="side-label">WORKSPACE</div>
+<nav>
+<button class="nav active" data-page="overview"><span>▦</span>Resumen</button>
+<button class="nav" data-page="clients"><span>♙</span>Clientes</button>
+<button class="nav" data-page="projects"><span>▤</span>Proyectos</button>
+<button class="nav" data-page="finance"><span>↗</span>Finanzas</button>
+<button class="nav" data-page="team"><span>♧</span>Equipo</button>
+</nav>
+<div class="side-bottom"><button class="nav" data-page="settings"><span>⚙</span>Configuración</button>
+<div class="user"><div class="avatar">AD</div><div><b>Alex Duarte</b><small>Administrador</small></div><span class="dots">···</span></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><button class="menu" id="menu" aria-label="Abrir menú">☰</button><div class="crumb">Workspace <i>/</i> <b id="crumb">Resumen</b></div><div class="top-right"><button class="plain" aria-label="Buscar">⌕</button><button class="plain" aria-label="Notificaciones">♧</button><div class="avatar">AD</div></div></header>
+<section class="content">
+<div class="intro"><div><div class="overline">MIÉRCOLES · 31 DICIEMBRE 2026</div><h1 id="title">Resumen general</h1><p id="subtitle">Aquí tienes una visión general de tu negocio.</p></div><button class="primary" id="new">＋ Nueva actividad</button></div>
+<div class="metrics">
+<article class="metric"><div class="metric-head">Ingresos totales <span>↗</span></div><strong>$24.580.000</strong><small><b>↑ 12,8%</b> respecto al mes anterior</small></article>
+<article class="metric"><div class="metric-head">Clientes activos <span>♙</span></div><strong>284</strong><small><b>↑ 8,2%</b> respecto al mes anterior</small></article>
+<article class="metric"><div class="metric-head">Proyectos abiertos <span>▤</span></div><strong>18</strong><small><em>4 por entregar</em> esta semana</small></article>
+<article class="metric"><div class="metric-head">Tareas completadas <span>✓</span></div><strong>92%</strong><small><b>↑ 4,6%</b> respecto al mes anterior</small></article>
+</div>
+<div class="columns">
+<section class="panel performance"><div class="panel-head"><div><h2>Rendimiento</h2><p>Resumen de ingresos durante el año</p></div><button class="select">Este año⌄</button></div><div class="total">$24.580.000 <span>↑ 12,8%</span></div>
+<div class="chart"><div class="axis"><span>$30M</span><span>$20M</span><span>$10M</span><span>$0</span></div><div class="plot"><div class="guides"><i></i><i></i><i></i></div><svg viewBox="0 0 620 180" preserveAspectRatio="none" aria-label="Gráfico ilustrativo de ingresos"><defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#333" stop-opacity=".15"/><stop offset="1" stop-color="#333" stop-opacity="0"/></linearGradient></defs><path d="M0 150 C45 145 55 151 90 128 S145 140 180 105 S230 125 270 92 S320 108 355 75 S410 88 450 60 S505 76 540 42 S590 50 620 18 L620 180 L0 180Z" fill="url(#area)"/><path d="M0 150 C45 145 55 151 90 128 S145 140 180 105 S230 125 270 92 S320 108 355 75 S410 88 450 60 S505 76 540 42 S590 50 620 18" fill="none" stroke="#292927" stroke-width="2.5"/></svg><div class="months"><span>Ene</span><span>Feb</span><span>Mar</span><span>Abr</span><span>May</span><span>Jun</span><span>Jul</span><span>Ago</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dic</span></div></div></div></section>
+<section class="panel activity"><div class="panel-head"><div><h2>Actividad reciente</h2><p>Últimos movimientos del equipo</p></div><button class="link" id="allActivity">Ver todo</button></div>
+<div class="activity-row"><span class="activity-icon">＋</span><div><b>Nuevo cliente registrado</b><small>Mariana Torres · hace 12 min</small></div><label>Nuevo</label></div>
+<div class="activity-row"><span class="activity-icon">✓</span><div><b>Proyecto actualizado</b><small>Rediseño de marca · hace 1 h</small></div><label>En curso</label></div>
+<div class="activity-row"><span class="activity-icon">↗</span><div><b>Pago recibido</b><small>Comercial Andina · hace 3 h</small></div><label>$850.000</label></div>
+<div class="activity-row"><span class="activity-icon">▤</span><div><b>Nueva tarea asignada</b><small>Revisar propuesta · hace 5 h</small></div><label>Pendiente</label></div>
+</section></div>
+<section class="panel projects"><div class="panel-head"><div><h2>Proyectos destacados</h2><p>Seguimiento de proyectos activos</p></div><button class="link" data-go="projects">Ver proyectos →</button></div>
+<div class="table-scroll"><table><thead><tr><th>PROYECTO</th><th>RESPONSABLE</th><th>ESTADO</th><th>PROGRESO</th><th>FECHA LÍMITE</th></tr></thead><tbody>
+<tr><td><b>● Identidad visual — Arista</b></td><td>Laura Méndez</td><td><span class="status doing">En progreso</span></td><td><div class="bar"><i style="width:72%"></i></div></td><td>08 ene, 2027</td></tr>
+<tr><td><b>● Portal web — Norte</b></td><td>Daniel Rojas</td><td><span class="status review">En revisión</span></td><td><div class="bar"><i style="width:90%"></i></div></td><td>12 ene, 2027</td></tr>
+<tr><td><b>● Campaña de lanzamiento</b></td><td>Camila Ruiz</td><td><span class="status waiting">Pendiente</span></td><td><div class="bar"><i style="width:25%"></i></div></td><td>19 ene, 2027</td></tr>
+</tbody></table></div></section>
+<footer><span>© 2026 NEXORA</span><span>Un espacio para trabajar con claridad.</span><span>Centro de ayuda · Privacidad</span></footer>
+</section></main></div><div class="toast" id="toast" role="status"></div><script src="app.js"></script></body></html>
